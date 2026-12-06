@@ -1,0 +1,21 @@
+build:
+  system: docker
+
+dockerfile_path: "./Dockerfile"
+
+# Keep the entrypoint (tini); only create the log dir before starting.
+start_command: "sh -c 'mkdir -p /tmp/logs && exec python main.py'"
+
+scaling:
+  trigger: http_requests
+  min_replicas: 1   # a disk requires exactly one replica
+  max_replicas: 1
+  min_cpu: 0.25
+  max_cpu: 0.5
+  min_memory: 512
+  max_memory: 1024  # browsers are heavy; raise if you see OOM kills
+
+health_check:
+  type: http
+  http_path: "/healthz"
+  interval_in_seconds: 30
