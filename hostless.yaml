@@ -3,17 +3,17 @@ build:
 
 dockerfile_path: "./Dockerfile"
 
-# Keep the entrypoint (tini); only create the log dir before starting.
-start_command: "sh -c 'mkdir -p /tmp/logs && exec python main.py'"
+# Keep the entrypoint (tini); create writable dirs before starting.
+start_command: "sh -c 'mkdir -p /tmp/logs /tmp/data && chmod 700 /tmp/logs /tmp/data && exec python main.py'"
 
 scaling:
   trigger: http_requests
-  min_replicas: 1   # a disk requires exactly one replica
+  min_replicas: 1
   max_replicas: 1
-  min_cpu: 0.25
-  max_cpu: 0.5
-  min_memory: 512
-  max_memory: 1024  # browsers are heavy; raise if you see OOM kills
+  min_cpu: 0.4
+  max_cpu: 0.4
+  min_memory: 768
+  max_memory: 768   # free-tier remainder; browsers are heavy, raise if OOM
 
 health_check:
   type: http
